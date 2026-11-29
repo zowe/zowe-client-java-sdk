@@ -21,9 +21,18 @@ public class UssCmdException extends Exception {
      * UssCmdException constructor for message value
      *
      * @param message error message
+     */
+    public UssCmdException(final String message) {
+        super(message);
+    }
+
+    /**
+     * UssCmdException constructor for message value and cause
+     *
+     * @param message error message
      * @param err     original throwable exception
      */
-    public UssCmdException(final String message, Throwable err) {
+    public UssCmdException(final String message, final Throwable err) {
         super(message, err);
     }
 
