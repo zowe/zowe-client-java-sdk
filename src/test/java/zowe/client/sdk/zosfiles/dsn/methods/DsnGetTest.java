@@ -10,6 +10,7 @@
 package zowe.client.sdk.zosfiles.dsn.methods;
 
 import kong.unirest.core.Cookie;
+import kong.unirest.core.Headers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
@@ -27,6 +28,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -94,8 +96,12 @@ public class DsnGetTest {
         final DsnGet dsnGet = new DsnGet(connection, mockGetRequestToken);
         final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder().binary(true).build();
         final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData);
-        assertEquals("{X-IBM-Data-Type=binary, Accept-Encoding=gzip, X-CSRF-ZOSMF-HEADER=true, " +
-                "Content-Type=application/json}", mockGetRequestToken.getHeaders().toString());
+        assertEquals(Map.of(
+                "X-IBM-Data-Type", "binary",
+                "Accept-Encoding", "gzip",
+                "X-CSRF-ZOSMF-HEADER", "true",
+                "Content-Type", "application/json"
+        ), mockGetRequestToken.getHeaders());
         assertEquals("test data", new String(inputStream.readAllBytes()));
         assertEquals("https://1:443/zosmf/restfiles/ds/TEST.DATASET", mockGetRequestToken.getUrl());
     }
@@ -110,10 +116,14 @@ public class DsnGetTest {
                 .responseTimeout("30")
                 .build();
         final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData);
-        assertEquals("{X-IBM-Data-Type=binary, Accept-Encoding=1047, " +
-                        "X-IBM-Return-Etag=true, X-IBM-Response-Timeout=30, " +
-                        "X-CSRF-ZOSMF-HEADER=true, Content-Type=application/json}",
-                mockGetRequestToken.getHeaders().toString());
+        assertEquals(Map.of(
+                "X-IBM-Data-Type", "binary",
+                "Accept-Encoding", "1047",
+                "X-IBM-Return-Etag", "true",
+                "X-IBM-Response-Timeout", "30",
+                "X-CSRF-ZOSMF-HEADER", "true",
+                "Content-Type", "application/json"
+        ), mockGetRequestToken.getHeaders());
         assertEquals("test data", new String(inputStream.readAllBytes()));
         assertEquals("https://1:443/zosmf/restfiles/ds/TEST.DATASET", mockGetRequestToken.getUrl());
     }
@@ -125,10 +135,12 @@ public class DsnGetTest {
                 .encoding(1047L)
                 .build();
         final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData);
-        assertEquals("{X-IBM-Data-Type=text;fileEncoding=IBM-1047, " +
-                        "Accept-Encoding=1047, X-CSRF-ZOSMF-HEADER=true, " +
-                        "Content-Type=application/json}",
-                mockGetRequestToken.getHeaders().toString());
+        assertEquals(Map.of(
+                "X-IBM-Data-Type", "text;fileEncoding=IBM-1047",
+                "Accept-Encoding", "1047",
+                "X-CSRF-ZOSMF-HEADER", "true",
+                "Content-Type", "application/json"
+        ), mockGetRequestToken.getHeaders());
         assertEquals("test data", new String(inputStream.readAllBytes()));
         assertEquals("https://1:443/zosmf/restfiles/ds/TEST.DATASET", mockGetRequestToken.getUrl());
     }
@@ -142,10 +154,14 @@ public class DsnGetTest {
                 .responseTimeout("30")
                 .build();
         final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData);
-        assertEquals("{X-IBM-Data-Type=binary, Accept-Encoding=gzip, " +
-                        "X-IBM-Return-Etag=true, X-IBM-Response-Timeout=30, " +
-                        "X-CSRF-ZOSMF-HEADER=true, Content-Type=application/json}",
-                mockGetRequestToken.getHeaders().toString());
+        assertEquals(Map.of(
+                "X-IBM-Data-Type", "binary",
+                "Accept-Encoding", "gzip",
+                "X-IBM-Return-Etag", "true",
+                "X-IBM-Response-Timeout", "30",
+                "X-CSRF-ZOSMF-HEADER", "true",
+                "Content-Type", "application/json"
+        ), mockGetRequestToken.getHeaders());
         assertEquals("test data", new String(inputStream.readAllBytes()));
         assertEquals("https://1:443/zosmf/restfiles/ds/TEST.DATASET", mockGetRequestToken.getUrl());
     }
@@ -158,9 +174,13 @@ public class DsnGetTest {
                 .responseTimeout("30")
                 .build();
         final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData);
-        assertEquals("{X-IBM-Data-Type=binary, Accept-Encoding=gzip, " +
-                        "X-IBM-Response-Timeout=30, X-CSRF-ZOSMF-HEADER=true, Content-Type=application/json}",
-                mockGetRequestToken.getHeaders().toString());
+        assertEquals(Map.of(
+                "X-IBM-Data-Type", "binary",
+                "Accept-Encoding", "gzip",
+                "X-IBM-Response-Timeout", "30",
+                "X-CSRF-ZOSMF-HEADER", "true",
+                "Content-Type", "application/json"
+        ), mockGetRequestToken.getHeaders());
         assertEquals("test data", new String(inputStream.readAllBytes()));
         assertEquals("https://1:443/zosmf/restfiles/ds/TEST.DATASET", mockGetRequestToken.getUrl());
     }
@@ -174,9 +194,13 @@ public class DsnGetTest {
                 .responseTimeout("30")
                 .build();
         final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData);
-        assertEquals("{X-IBM-Data-Type=binary, Accept-Encoding=gzip, " +
-                        "X-IBM-Response-Timeout=30, X-CSRF-ZOSMF-HEADER=true, Content-Type=application/json}",
-                mockGetRequestToken.getHeaders().toString());
+        assertEquals(Map.of(
+                "X-IBM-Data-Type", "binary",
+                "Accept-Encoding", "gzip",
+                "X-IBM-Response-Timeout", "30",
+                "X-CSRF-ZOSMF-HEADER", "true",
+                "Content-Type", "application/json"
+        ), mockGetRequestToken.getHeaders());
         assertEquals("test data", new String(inputStream.readAllBytes()));
         assertEquals("https://1:443/zosmf/restfiles/ds/TEST.DATASET", mockGetRequestToken.getUrl());
     }
@@ -190,9 +214,12 @@ public class DsnGetTest {
                 .responseTimeout("30")
                 .build();
         final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData);
-        assertEquals("{Accept-Encoding=gzip, X-IBM-Response-Timeout=30, X-CSRF-ZOSMF-HEADER=true," +
-                        " Content-Type=application/json}",
-                mockGetRequestToken.getHeaders().toString());
+        assertEquals(Map.of(
+                "Accept-Encoding", "gzip",
+                "X-IBM-Response-Timeout", "30",
+                "X-CSRF-ZOSMF-HEADER", "true",
+                "Content-Type", "application/json"
+        ), mockGetRequestToken.getHeaders());
         assertEquals("test data", new String(inputStream.readAllBytes()));
         assertEquals("https://1:443/zosmf/restfiles/ds/TEST.DATASET", mockGetRequestToken.getUrl());
     }
@@ -297,6 +324,251 @@ public class DsnGetTest {
         final DsnGet dsnGet = new DsnGet(connection);
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> dsnGet.getDsnInfo(" "));
         assertEquals("datasetName not specified", ex.getMessage());
+    }
+
+
+    @Test
+    public void tstGetEtagBeforeGetSuccess() {
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        assertNull(dsnGet.getEtag());
+    }
+
+    @Test
+    public void tstDsnGetWithEtagSuccess() throws ZosmfRequestException, IOException {
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"123456\"");
+        Mockito.when(mockGetRequest.executeRequest()).thenReturn(
+                new Response("test data".getBytes(), 200, "success", null, headers));
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder()
+                .returnEtag(true).build();
+        try (final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData)) {
+            assertEquals("test data", new String(inputStream.readAllBytes()));
+            assertEquals("\"123456\"", dsnGet.getEtag());
+        }
+        Mockito.verify(mockGetRequest).setHeaders(Mockito.argThat(
+                values -> "true".equals(values.get("X-IBM-Return-Etag"))));
+    }
+
+    @Test
+    public void tstDsnGetWithoutEtagSuccess() throws ZosmfRequestException, IOException {
+        final Headers headers = new Headers();
+        headers.add("Content-Type", "text/plain");
+        Mockito.when(mockGetRequest.executeRequest()).thenReturn(
+                new Response("test data".getBytes(), 200, "success", null, headers));
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder()
+                .returnEtag(true).build();
+        try (final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData)) {
+            assertEquals("test data", new String(inputStream.readAllBytes()));
+            assertNull(dsnGet.getEtag());
+        }
+    }
+
+    @Test
+    public void tstDsnGetWithMultipleEtagValuesSuccess() throws ZosmfRequestException, IOException {
+        final Headers firstHeaders = new Headers();
+        firstHeaders.add("ETag", "\"first\"");
+        final Headers secondHeaders = new Headers();
+        secondHeaders.add("ETag", "\"second\"");
+        Mockito.when(mockGetRequest.executeRequest()).thenReturn(
+                new Response("first data".getBytes(), 200, "success", null, firstHeaders),
+                new Response("second data".getBytes(), 200, "success", null, secondHeaders));
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder()
+                .returnEtag(true).build();
+        try (final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData)) {
+            assertEquals("first data", new String(inputStream.readAllBytes()));
+            assertEquals("\"first\"", dsnGet.getEtag());
+        }
+        try (final InputStream inputStream = dsnGet.get("TEST.OTHER", downloadInputData)) {
+            assertEquals("second data", new String(inputStream.readAllBytes()));
+            assertEquals("\"second\"", dsnGet.getEtag());
+        }
+    }
+
+    @Test
+    public void tstDsnGetEtagResetOnMissingHeaderSuccess() throws ZosmfRequestException, IOException {
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"first\"");
+        Mockito.when(mockGetRequest.executeRequest()).thenReturn(
+                new Response("first data".getBytes(), 200, "success", null, headers),
+                new Response("second data".getBytes(), 200, "success"));
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder()
+                .returnEtag(true).build();
+        try (final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData)) {
+            assertEquals("first data", new String(inputStream.readAllBytes()));
+            assertEquals("\"first\"", dsnGet.getEtag());
+        }
+        try (final InputStream inputStream = dsnGet.get("TEST.OTHER", downloadInputData)) {
+            assertEquals("second data", new String(inputStream.readAllBytes()));
+            assertNull(dsnGet.getEtag());
+        }
+    }
+
+    @Test
+    public void tstDsnGetEtagResetOnRequestFailureSuccess() throws ZosmfRequestException, IOException {
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"first\"");
+        final ZosmfRequestException failure = new ZosmfRequestException("request failed");
+        Mockito.when(mockGetRequest.executeRequest())
+                .thenReturn(new Response("test data".getBytes(), 200, "success", null, headers))
+                .thenThrow(failure);
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder()
+                .returnEtag(true).build();
+        try (final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData)) {
+            assertEquals("test data", new String(inputStream.readAllBytes()));
+            assertEquals("\"first\"", dsnGet.getEtag());
+        }
+        assertSame(failure, assertThrows(ZosmfRequestException.class,
+                () -> dsnGet.get("TEST.OTHER", downloadInputData)));
+        assertNull(dsnGet.getEtag());
+    }
+
+    @Test
+    public void tstDsnGetEtagResetOnMissingResponsePhraseFailure() throws ZosmfRequestException, IOException {
+        final Headers firstHeaders = new Headers();
+        firstHeaders.add("ETag", "\"first\"");
+        final Headers secondHeaders = new Headers();
+        secondHeaders.add("ETag", "\"second\"");
+        Mockito.when(mockGetRequest.executeRequest()).thenReturn(
+                new Response("test data".getBytes(), 200, "success", null, firstHeaders),
+                new Response(null, 200, "success", null, secondHeaders));
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder()
+                .returnEtag(true).build();
+        try (final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData)) {
+            assertEquals("test data", new String(inputStream.readAllBytes()));
+            assertEquals("\"first\"", dsnGet.getEtag());
+        }
+        final IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> dsnGet.get("TEST.OTHER", downloadInputData));
+        assertEquals("no dsn get response phrase", exception.getMessage());
+        assertNull(dsnGet.getEtag());
+    }
+
+    @Test
+    public void tstDsnGetWithMemberEtagSuccess() throws ZosmfRequestException, IOException {
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"member\"");
+        Mockito.when(mockGetRequest.executeRequest()).thenReturn(
+                new Response("member data".getBytes(), 200, "success", null, headers));
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder()
+                .returnEtag(true).build();
+        try (final InputStream inputStream = dsnGet.get("TEST.DATASET(MEMBER)", downloadInputData)) {
+            assertEquals("member data", new String(inputStream.readAllBytes()));
+            assertEquals("\"member\"", dsnGet.getEtag());
+        }
+    }
+
+    @Test
+    public void tstDsnGetWithEtagWithoutRequestingEtagSuccess() throws ZosmfRequestException, IOException {
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"123456\"");
+        Mockito.when(mockGetRequest.executeRequest()).thenReturn(
+                new Response("test data".getBytes(), 200, "success", null, headers));
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder()
+                .returnEtag(false).build();
+        try (final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData)) {
+            assertEquals("test data", new String(inputStream.readAllBytes()));
+            assertEquals("\"123456\"", dsnGet.getEtag());
+        }
+        Mockito.verify(mockGetRequest).setHeaders(Mockito.argThat(
+                values -> !values.containsKey("X-IBM-Return-Etag")));
+    }
+
+    @Test
+    public void tstDsnGetWithNullTargetNameFailure() throws ZosmfRequestException {
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder().build();
+        assertThrows(IllegalArgumentException.class, () -> dsnGet.get(null, downloadInputData));
+        Mockito.verify(mockGetRequest, Mockito.never()).executeRequest();
+    }
+
+    @Test
+    public void tstDsnGetWithBlankTargetNameFailure() throws ZosmfRequestException {
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder().build();
+        assertThrows(IllegalArgumentException.class, () -> dsnGet.get(" ", downloadInputData));
+        Mockito.verify(mockGetRequest, Mockito.never()).executeRequest();
+    }
+
+    @Test
+    public void tstDsnGetWithNullDownloadInputDataFailure() throws ZosmfRequestException {
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final NullPointerException exception = assertThrows(NullPointerException.class,
+                () -> dsnGet.get("TEST.DATASET", null));
+        assertEquals("downloadInputData is null", exception.getMessage());
+        Mockito.verify(mockGetRequest, Mockito.never()).executeRequest();
+    }
+
+    @Test
+    public void tstDsnGetWithMissingResponsePhraseFailure() throws ZosmfRequestException {
+        Mockito.when(mockGetRequest.executeRequest()).thenReturn(new Response(null, 200, "success"));
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder().build();
+        final IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> dsnGet.get("TEST.DATASET", downloadInputData));
+        assertEquals("no dsn get response phrase", exception.getMessage());
+    }
+
+    @Test
+    public void tstDsnGetWithEmptyByteArraySuccess() throws ZosmfRequestException, IOException {
+        Mockito.when(mockGetRequest.executeRequest()).thenReturn(new Response(new byte[0], 200, "success"));
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder().build();
+        try (final InputStream inputStream = dsnGet.get("TEST.DATASET", downloadInputData)) {
+            assertArrayEquals(new byte[0], inputStream.readAllBytes());
+        }
+    }
+
+    @Test
+    public void tstDsnGetWithRequestExceptionFailure() throws ZosmfRequestException {
+        final ZosmfRequestException failure = new ZosmfRequestException("request failed");
+        Mockito.when(mockGetRequest.executeRequest()).thenThrow(failure);
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder().build();
+        assertSame(failure, assertThrows(ZosmfRequestException.class,
+                () -> dsnGet.get("TEST.DATASET", downloadInputData)));
+    }
+
+    @Test
+    public void tstDsnGetWithMemberSuccess() throws ZosmfRequestException, IOException {
+        final DsnGet dsnGet = new DsnGet(connection, mockGetRequest);
+        final DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder().build();
+        try (final InputStream inputStream = dsnGet.get("TEST.DATASET(MEMBER)", downloadInputData)) {
+            assertEquals("test data", new String(inputStream.readAllBytes()));
+        }
+        assertEquals("https://1:443/zosmf/restfiles/ds/TEST.DATASET(MEMBER)",
+                mockGetRequest.getUrl());
+    }
+
+    @Test
+    public void tstGetDsnInfoWithNullDatasetNameFailure() {
+        final DsnGet dsnGet = new DsnGet(connection);
+        final NullPointerException exception = assertThrows(NullPointerException.class,
+                () -> dsnGet.getDsnInfo(null));
+        assertEquals("datasetName is null", exception.getMessage());
+    }
+
+    @Test
+    public void tstGetDsnInfoWithMultipleDatasetsSuccess() throws ZosmfRequestException {
+        final Dataset otherDataset = Mockito.mock(Dataset.class);
+        final Dataset targetDataset = Mockito.mock(Dataset.class);
+        Mockito.when(otherDataset.getDsname()).thenReturn("TEST.DATA.OTHER");
+        Mockito.when(targetDataset.getDsname()).thenReturn("TEST.DATA.SET");
+        try (MockedConstruction<DsnList> mocked = Mockito.mockConstruction(DsnList.class,
+                (mock, context) -> Mockito.when(mock.getDatasets(Mockito.anyString(), Mockito.any()))
+                        .thenReturn(List.of(otherDataset, targetDataset)))) {
+            final DsnGet dsnGet = new DsnGet(connection);
+            assertSame(targetDataset, dsnGet.getDsnInfo("TEST.DATA.SET"));
+            assertEquals(1, mocked.constructed().size());
+            Mockito.verify(mocked.constructed().get(0)).getDatasets(Mockito.eq("TEST.DATA"), Mockito.any());
+        }
     }
 
 }

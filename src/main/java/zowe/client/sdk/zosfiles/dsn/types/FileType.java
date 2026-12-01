@@ -17,16 +17,40 @@ package zowe.client.sdk.zosfiles.dsn.types;
  */
 public enum FileType {
 
+    /**
+     * Text file type
+     */
     TEXT("text"),
+
+    /**
+     * Binary file type
+     */
     BINARY("binary"),
+
+    /**
+     * Executable file type
+     */
     EXECUTABLE("executable");
 
+    /**
+     * String value representing the file type
+     */
     private final String value;
 
+    /**
+     * FileType constructor
+     *
+     * @param value string value representing the file type
+     */
     FileType(final String value) {
         this.value = value;
     }
 
+    /**
+     * Retrieve the file type value used by the z/OSMF REST API
+     *
+     * @return file type string value
+     */
     public String getValue() {
         return value;
     }

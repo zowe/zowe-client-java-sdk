@@ -38,6 +38,7 @@ public class UssWrite {
     private static final Logger LOG = LoggerFactory.getLogger(UssWrite.class);
     private final ZosConnection connection;
     private ZosmfRequest request;
+    private String etag;
 
     /**
      * UssWrite Constructor
@@ -136,10 +137,36 @@ public class UssWrite {
             request.setBody(writeInputData.getTextContent().orElse(""));
         }
 
+        if (etag != null) {
+            headers.put("If-Match", etag);
+        }
+
         request.setHeaders(headers);
         request.setUrl(url);
 
+        this.etag = null;
+
         return request.executeRequest();
+    }
+
+    /**
+     * Set the ETag value used for conditional write processing.
+     * <p>
+     * The ETag is supplied through the HTTP If-Match request header
+     * to prevent overwriting content that has been modified since
+     * its retrieval.
+     * <p>
+     * The ETag applies only to the next write request and is cleared
+     * before the request is executed, regardless of its outcome.
+     *
+     * @param etag ETag value obtained from a previous content retrieval,
+     *             or null to clear the configured value
+     */
+    public void setEtag(final String etag) {
+        if (etag != null) {
+            ValidateUtils.checkIllegalParameter(etag, "etag");
+        }
+        this.etag = etag;
     }
 
 }

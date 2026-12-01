@@ -10,6 +10,7 @@
 package zowe.client.sdk.rest;
 
 import kong.unirest.core.Cookies;
+import kong.unirest.core.Headers;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -36,6 +37,7 @@ public class ResponseTest {
         assertTrue(response.getStatusText().isPresent());
         assertEquals("ok", response.getStatusText().get());
         assertNull(response.getTokens());
+        assertNull(response.getHeaders());
     }
 
     @Test
@@ -50,6 +52,7 @@ public class ResponseTest {
         assertTrue(response.getStatusText().isPresent());
         assertEquals("ok", response.getStatusText().get());
         assertEquals(tokens, response.getTokens());
+        assertNull(response.getHeaders());
     }
 
     @Test
@@ -226,6 +229,107 @@ public class ResponseTest {
         assertTrue(value.contains("responsePhrase=hello"));
         assertTrue(value.contains("statusCode=200"));
         assertTrue(value.contains("statusText=ok"));
+    }
+
+    @Test
+    public void tstResponseConstructorWithTokensAndHeadersSuccess() {
+        final Cookies tokens = Mockito.mock(Cookies.class);
+        final Headers headers = new Headers();
+        final Response response = new Response("hello", 200, "ok", tokens, headers);
+
+        assertEquals("hello", response.getResponsePhrase().orElseThrow());
+        assertEquals(200, response.getStatusCode().orElseThrow());
+        assertEquals("ok", response.getStatusText().orElseThrow());
+        assertSame(tokens, response.getTokens());
+        assertSame(headers, response.getHeaders());
+    }
+
+    @Test
+    public void tstGetHeadersWithoutTokensSuccess() {
+        final Headers headers = new Headers();
+        final Response response = new Response("hello", 200, "ok", null, headers);
+
+        assertSame(headers, response.getHeaders());
+        assertNull(response.getTokens());
+    }
+
+    @Test
+    public void tstGetHeaderETagSuccess() {
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"12345\"");
+        final Response response = new Response("hello", 200, "ok", null, headers);
+
+        assertEquals("\"12345\"", response.getHeader("ETag").orElseThrow());
+    }
+
+    @Test
+    public void tstGetHeaderCaseInsensitiveSuccess() {
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"12345\"");
+        final Response response = new Response("hello", 200, "ok", null, headers);
+
+        assertEquals("\"12345\"", response.getHeader("etag").orElseThrow());
+    }
+
+    @Test
+    public void tstGetHeaderWeakETagSuccess() {
+        final Headers headers = new Headers();
+        headers.add("ETag", "W/\"12345\"");
+        final Response response = new Response("hello", 200, "ok", null, headers);
+
+        assertEquals("W/\"12345\"", response.getHeader("ETag").orElseThrow());
+    }
+
+    @Test
+    public void tstGetHeaderFirstValueSuccess() {
+        final Headers headers = new Headers();
+        headers.add("X-Test", "first");
+        headers.add("X-Test", "second");
+        final Response response = new Response("hello", 200, "ok", null, headers);
+
+        assertEquals("first", response.getHeader("X-Test").orElseThrow());
+    }
+
+    @Test
+    public void tstGetHeaderMissingSuccess() {
+        final Headers headers = new Headers();
+        headers.add("Content-Type", "text/plain");
+        final Response response = new Response("hello", 200, "ok", null, headers);
+
+        assertFalse(response.getHeader("ETag").isPresent());
+    }
+
+    @Test
+    public void tstGetHeaderEmptyHeadersSuccess() {
+        final Headers headers = new Headers();
+        final Response response = new Response("hello", 200, "ok", null, headers);
+
+        assertFalse(response.getHeader("ETag").isPresent());
+    }
+
+    @Test
+    public void tstGetHeaderEmptyValueSuccess() {
+        final Headers headers = new Headers();
+        headers.add("ETag", "");
+        final Response response = new Response("hello", 200, "ok", null, headers);
+
+        assertFalse(response.getHeader("ETag").isPresent());
+    }
+
+    @Test
+    public void tstGetHeaderWithNullHeadersSuccess() {
+        final Response response = new Response("hello", 200, "ok");
+
+        assertFalse(response.getHeader("ETag").isPresent());
+    }
+
+    @Test
+    public void tstToStringDoesNotExposeHeadersSuccess() {
+        final Headers headers = new Headers();
+        headers.add("Set-Cookie", "sensitive-cookie-value");
+        final Response response = new Response("hello", 200, "ok", null, headers);
+
+        assertFalse(response.toString().contains("sensitive-cookie-value"));
     }
 
 }

@@ -324,7 +324,7 @@ public class UssCreateTest {
         );
         assertEquals("POST_JSON request type required", exception.getMessage());
     }
-    
+
     // Additional coverage for USS and zFS request construction and validation.
 
     private UssCreate mockBackedCreate() {

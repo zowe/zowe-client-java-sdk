@@ -35,6 +35,7 @@ public class UssGet {
 
     private final ZosConnection connection;
     private ZosmfRequest request;
+    private String etag;
 
     /**
      * UssGet Constructor
@@ -91,13 +92,23 @@ public class UssGet {
 
     /**
      * Get the contents of a UNIX file driven by the UssGetInputData object settings
+     * <p>
+     * If the response contains an ETag, it can be retrieved using
+     * {@link #getEtag()} after successful content retrieval.
+     * The previously stored ETag is cleared on each invocation.
+     * <p>
+     * This class is not intended for concurrent content retrievals
+     * using the same instance.
      *
      * @param fileNamePath UNIX path that resolves to the target
      * @param getInputData UssGetInputData object to drive the request
      * @return Response object
      * @throws ZosmfRequestException request error state
      */
-    public Response getCommon(final String fileNamePath, final UssGetInputData getInputData) throws ZosmfRequestException {
+    public Response getCommon(final String fileNamePath, final UssGetInputData getInputData)
+            throws ZosmfRequestException {
+        this.etag = null;
+
         ValidateUtils.checkIllegalParameter(fileNamePath, "fileNamePath");
         ValidateUtils.checkNullParameter(getInputData, "getInputData");
 
@@ -139,7 +150,20 @@ public class UssGet {
         request.setHeaders(headers);
         request.setUrl(url.toString());
 
-        return request.executeRequest();
+        final Response response = request.executeRequest();
+
+        this.etag = response.getHeader("ETag").orElse(null);
+
+        return response;
+    }
+
+    /**
+     * Retrieve etag value
+     *
+     * @return string value
+     */
+    public String getEtag() {
+        return etag;
     }
 
 }
