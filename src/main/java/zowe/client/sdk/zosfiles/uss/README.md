@@ -8,7 +8,7 @@ APIs located in methods package.
 
 **Create a USS file and directory**
 
-````java
+```java
 package zowe.client.sdk.examples.zosfiles.uss;
 
 import zowe.client.sdk.core.ZosConnection;
@@ -87,11 +87,11 @@ public class UssCreateExp extends TstZosConnection {
     }
 
 }
-`````
+```
 
 **Delete a Unix file and directory**
 
-````java
+```java
 package zowe.client.sdk.examples.zosfiles.uss;
 
 import zowe.client.sdk.core.ZosConnection;
@@ -165,11 +165,11 @@ public class UssDeleteExp extends TstZosConnection {
     }
 
 }
-`````
+```
 
 **Create a file, add data to the file, retrieve entire file content, and retrieve file content via filters and range**
 
-````java
+```java
 package zowe.client.sdk.examples.zosfiles.uss;
 
 import zowe.client.sdk.core.ZosConnection;
@@ -305,11 +305,83 @@ public class UssGetExp extends TstZosConnection {
     }
 
 }
-`````
+```
+
+**Write to a USS file using an ETag**
+
+Use `UssGet` to retrieve the current file content and its ETag. Supply the ETag to `UssWrite.setEtag()` to perform a conditional write using the HTTP `If-Match` request header. If the file has changed since retrieval, z/OSMF rejects the write with HTTP 412 (Precondition Failed).
+
+The configured ETag applies to a single write request and is cleared before execution, regardless of the request outcome. Retrieve a fresh ETag before retrying a conditional write, and review the current content before applying your changes. If no ETag is returned, do not proceed with an unconditional write.
+
+```java
+package zowe.client.sdk.examples.zosfiles.uss;
+
+import zowe.client.sdk.core.ZosConnection;
+import zowe.client.sdk.core.ZosConnectionFactory;
+import zowe.client.sdk.examples.TstZosConnection;
+import zowe.client.sdk.rest.Response;
+import zowe.client.sdk.rest.exception.ZosmfRequestException;
+import zowe.client.sdk.zosfiles.uss.methods.UssGet;
+import zowe.client.sdk.zosfiles.uss.methods.UssWrite;
+
+/**
+ * Class example to showcase conditional USS file write functionality using an ETag.
+ *
+ * @version 7.0
+ */
+public class UssWriteExp extends TstZosConnection {
+
+    private static ZosConnection connection;
+
+    /**
+     * The main method performs setup and method calls to test UssWrite.
+     *
+     * @param args for main not used
+     */
+    public static void main(String[] args) {
+        String fileNamePath = "/xx/xx/xxx";
+        connection = ZosConnectionFactory.createBasicConnection(hostName, zosmfPort, userName, password);
+        writeFileTextWithEtag(fileNamePath, "NEW CONTENT\n");
+    }
+
+    /**
+     * Retrieve the contents of an existing UNIX file and its ETag, then
+     * conditionally replace the contents using the retrieved ETag.
+     *
+     * @param fileNamePath file name with a path
+     * @param content      new content to write
+     */
+    private static void writeFileTextWithEtag(String fileNamePath, String content) {
+        Response response;
+        try {
+            UssGet ussGet = new UssGet(connection);
+            String currentContent = ussGet.getText(fileNamePath);
+            System.out.println(currentContent);
+
+            String etag = ussGet.getEtag().orElseThrow(() ->
+                    new IllegalStateException("no ETag returned for USS file"));
+
+            UssWrite ussWrite = new UssWrite(connection);
+            ussWrite.setEtag(etag);
+            response = ussWrite.writeText(fileNamePath, content);
+        } catch (ZosmfRequestException e) {
+            String errMsg = e.getMessage();
+            if (e.getResponse() != null && e.getResponse().hasTextResponsePhrase()) {
+                errMsg = e.getResponse().getResponsePhraseAsString().orElse(errMsg);
+            }
+            throw new RuntimeException(errMsg, e);
+        }
+        System.out.println(response.toString());
+    }
+
+}
+```
+
+The same `setEtag()` method can be used with `writeBinary()` and `writeCommon()`. Pass the ETag exactly as returned by z/OSMF, without modifying its quotation marks.
 
 **List a USS file and zFS**
 
-````java
+```java
 package zowe.client.sdk.examples.zosfiles.uss;
 
 import zowe.client.sdk.core.ZosConnection;
@@ -391,11 +463,11 @@ public class UssListExp extends TstZosConnection {
     }
 
 }
-`````
+```
 
 **Connection setup**
 
-````java
+```java
 package zowe.client.sdk.examples;
 
 import zowe.client.sdk.core.ZosConnection;
@@ -428,4 +500,4 @@ public class TstZosConnection {
     }
 
 }
-`````
+```

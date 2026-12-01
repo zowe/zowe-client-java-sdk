@@ -10,6 +10,7 @@
 package zowe.client.sdk.rest;
 
 import kong.unirest.core.Cookies;
+import kong.unirest.core.Headers;
 
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -43,6 +44,11 @@ public class Response {
     private final Cookies tokens;
 
     /**
+     * Holds HTTP response headers
+     */
+    private final Headers headers;
+
+    /**
      * Response constructor
      *
      * @param responsePhrase http response information
@@ -52,10 +58,7 @@ public class Response {
     public Response(final Object responsePhrase,
                     final Integer statusCode,
                     final String statusText) {
-        this.responsePhrase = responsePhrase;
-        this.statusCode = statusCode;
-        this.statusText = statusText;
-        this.tokens = null;
+        this(responsePhrase, statusCode, statusText, null, null);
     }
 
     /**
@@ -70,10 +73,28 @@ public class Response {
                     final Integer statusCode,
                     final String statusText,
                     final Cookies tokens) {
+        this(responsePhrase, statusCode, statusText, tokens, null);
+    }
+
+    /**
+     * Response constructor
+     *
+     * @param responsePhrase http response information
+     * @param statusCode     http response status code
+     * @param statusText     http response status text
+     * @param tokens         http response Cookies object representing TOKENS
+     * @param headers        http response headers
+     */
+    public Response(final Object responsePhrase,
+                    final Integer statusCode,
+                    final String statusText,
+                    final Cookies tokens,
+                    final Headers headers) {
         this.responsePhrase = responsePhrase;
         this.statusCode = statusCode;
         this.statusText = statusText;
         this.tokens = tokens;
+        this.headers = headers;
     }
 
     /**
@@ -111,6 +132,31 @@ public class Response {
      */
     public Cookies getTokens() {
         return tokens;
+    }
+
+    /**
+     * Retrieve HTTP response headers
+     *
+     * @return Headers object containing HTTP response headers,
+     *         or null if not available
+     */
+    public Headers getHeaders() {
+        return headers;
+    }
+
+    /**
+     * Retrieve the first HTTP response header value for the specified name.
+     * <p>
+     * Returns an empty Optional if the response headers are not available,
+     * the specified header is not found, or its value is empty.
+     *
+     * @param name HTTP response header name (case-insensitive)
+     * @return HTTP response header Optional String value
+     */
+    public Optional<String> getHeader(final String name) {
+        return Optional.ofNullable(headers)
+                .map(value -> value.getFirst(name))
+                .filter(value -> !value.isEmpty());
     }
 
     /**
