@@ -422,6 +422,57 @@ public class UssWriteTest {
     }
 
     @Test
+    public void tstUssWritePreconditionFailedWithEtagHintFailure() throws ZosmfRequestException {
+        final Response failResponse = new Response("", 412, "precondition failed");
+        Mockito.when(mockTextPutRequest.executeRequest())
+                .thenThrow(new ZosmfRequestException("http status error code: 412", failResponse));
+        final UssWrite ussWrite = new UssWrite(connection, mockTextPutRequest);
+        ussWrite.setEtag("\"123456\"");
+
+        final ZosmfRequestException exception = assertThrows(
+                ZosmfRequestException.class,
+                () -> ussWrite.writeText("/xx/xx/x", "text")
+        );
+
+        assertEquals("http status error code: 412, status text: precondition failed - " +
+                        "the supplied etag does not match the current file; re-fetch the etag and retry",
+                exception.getMessage());
+        assertSame(failResponse, exception.getResponse());
+        assertNotNull(exception.getCause());
+    }
+
+    @Test
+    public void tstUssWritePreconditionFailedWithoutEtagNoHintFailure() throws ZosmfRequestException {
+        final Response failResponse = new Response("", 412, "precondition failed");
+        Mockito.when(mockTextPutRequest.executeRequest())
+                .thenThrow(new ZosmfRequestException("http status error code: 412", failResponse));
+        final UssWrite ussWrite = new UssWrite(connection, mockTextPutRequest);
+
+        final ZosmfRequestException exception = assertThrows(
+                ZosmfRequestException.class,
+                () -> ussWrite.writeText("/xx/xx/x", "text")
+        );
+
+        assertEquals("http status error code: 412", exception.getMessage());
+    }
+
+    @Test
+    public void tstUssWriteOtherStatusWithEtagNoHintFailure() throws ZosmfRequestException {
+        final Response failResponse = new Response("", 500, "internal server error");
+        Mockito.when(mockTextPutRequest.executeRequest())
+                .thenThrow(new ZosmfRequestException("http status error code: 500", failResponse));
+        final UssWrite ussWrite = new UssWrite(connection, mockTextPutRequest);
+        ussWrite.setEtag("\"123456\"");
+
+        final ZosmfRequestException exception = assertThrows(
+                ZosmfRequestException.class,
+                () -> ussWrite.writeText("/xx/xx/x", "text")
+        );
+
+        assertEquals("http status error code: 500", exception.getMessage());
+    }
+
+    @Test
     public void tstUssWriteEtagWithRequestTypeSwitchSuccess()
             throws ZosmfRequestException {
         final PutStreamZosmfRequest mockStreamPutRequest =
