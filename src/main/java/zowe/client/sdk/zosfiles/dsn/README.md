@@ -930,9 +930,12 @@ public class DsnListExp extends TstZosConnection {
 
 **Write to dataset and member**
 
-`DsnWrite` also supports conditional writes using an ETag obtained from a previous `DsnGet` retrieval. Request the ETag using `returnEtag(true)` and pass it unchanged to `DsnWrite.setEtag()`. The SDK sends it in the HTTP `If-Match` request header to prevent overwriting content that has changed since retrieval.
+`DsnWrite` also supports conditional writes using an ETag obtained from a previous `DsnGet` retrieval. Request the ETag
+using `returnEtag(true)` and pass it unchanged to `DsnWrite.setEtag()`. The SDK sends it in the HTTP `If-Match` request
+header to prevent overwriting content that has changed since retrieval.
 
-The configured ETag is used for a single write request and cleared before execution. If no ETag is returned during retrieval, the conditional write example below stops rather than performing an unconditional write.
+The configured ETag is used for a single write request and cleared before execution. If no ETag is returned during
+retrieval, the conditional write example below stops rather than performing an unconditional write.
 
 ````java
 package zowe.client.sdk.examples.zosfiles.dsn;
@@ -1035,7 +1038,7 @@ public class DsnWriteExp extends TstZosConnection {
         DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder()
                 .returnEtag(true)
                 .build();
-       
+
         try (InputStream inputStream = dsnGet.get(targetName, downloadInputData)) {
             System.out.println(new String(inputStream.readAllBytes(), StandardCharsets.UTF_8));
 

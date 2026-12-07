@@ -309,9 +309,13 @@ public class UssGetExp extends TstZosConnection {
 
 **Write to a USS file using an ETag**
 
-Use `UssGet` to retrieve the current file content and its ETag. Supply the ETag to `UssWrite.setEtag()` to perform a conditional write using the HTTP `If-Match` request header. If the file has changed since retrieval, z/OSMF rejects the write with HTTP 412 (Precondition Failed).
+Use `UssGet` to retrieve the current file content and its ETag. Supply the ETag to `UssWrite.setEtag()` to perform a
+conditional write using the HTTP `If-Match` request header. If the file has changed since retrieval, z/OSMF rejects the
+write with HTTP 412 (Precondition Failed).
 
-The configured ETag applies to a single write request and is cleared before execution, regardless of the request outcome. Retrieve a fresh ETag before retrying a conditional write, and review the current content before applying your changes. If no ETag is returned, do not proceed with an unconditional write.
+The configured ETag applies to a single write request and is cleared before execution, regardless of the request
+outcome. Retrieve a fresh ETag before retrying a conditional write, and review the current content before applying your
+changes. If no ETag is returned, do not proceed with an unconditional write.
 
 ```java
 package zowe.client.sdk.examples.zosfiles.uss;
@@ -357,7 +361,7 @@ public class UssWriteExp extends TstZosConnection {
             UssGet ussGet = new UssGet(connection);
             String currentContent = ussGet.getText(fileNamePath);
             System.out.println(currentContent);
-            
+
             UssWrite ussWrite = new UssWrite(connection);
             String etag = ussGet.getEtag();
             ussWrite.setEtag(etag);
@@ -375,7 +379,8 @@ public class UssWriteExp extends TstZosConnection {
 }
 ```
 
-The same `setEtag()` method can be used with `writeBinary()` and `writeCommon()`. Pass the ETag exactly as returned by z/OSMF, without modifying its quotation marks.
+The same `setEtag()` method can be used with `writeBinary()` and `writeCommon()`. Pass the ETag exactly as returned by
+z/OSMF, without modifying its quotation marks.
 
 **List a USS file and zFS**
 

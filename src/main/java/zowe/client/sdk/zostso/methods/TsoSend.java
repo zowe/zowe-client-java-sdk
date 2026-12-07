@@ -59,10 +59,10 @@ public class TsoSend {
     TsoSend(final ZosConnection connection, final ZosmfRequest request) {
         ValidateUtils.checkNullParameter(connection, "connection");
         ValidateUtils.checkNullParameter(request, "request");
-        this.connection = connection;
         if (!(request instanceof PutJsonZosmfRequest)) {
             throw new IllegalStateException("PUT_JSON request type required");
         }
+        this.connection = connection;
         this.request = request;
     }
 
