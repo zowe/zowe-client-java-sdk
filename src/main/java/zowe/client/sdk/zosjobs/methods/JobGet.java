@@ -118,7 +118,7 @@ public class JobGet {
                 JobsConstants.RESOURCE_JCL_CONTENT +
                 JobsConstants.RESOURCE_SPOOL_CONTENT;
 
-        if (request == null || !(request instanceof GetTextZosmfRequest)) {
+        if (!(request instanceof GetTextZosmfRequest)) {
             request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.GET_TEXT);
         }
         request.setUrl(url);
@@ -244,7 +244,7 @@ public class JobGet {
             }
         }
 
-        if (request == null || !(request instanceof GetJsonZosmfRequest)) {
+        if (!(request instanceof GetJsonZosmfRequest)) {
             request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.GET_JSON);
         }
         request.setUrl(url);
@@ -313,7 +313,7 @@ public class JobGet {
                 jobFile.getId() +
                 JobsConstants.RESOURCE_SPOOL_CONTENT;
 
-        if (request == null || !(request instanceof GetTextZosmfRequest)) {
+        if (!(request instanceof GetTextZosmfRequest)) {
             request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.GET_TEXT);
         }
         request.setUrl(url);
@@ -371,7 +371,7 @@ public class JobGet {
                 EncodeUtils.encodeURIComponent(commonInputData.getJobId().get()) +
                 "/files";
 
-        if (request == null || !(request instanceof GetJsonZosmfRequest)) {
+        if (!(request instanceof GetJsonZosmfRequest)) {
             request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.GET_JSON);
         }
         request.setUrl(url);
@@ -468,7 +468,7 @@ public class JobGet {
             url += JobsConstants.QUERY_ID + JobsConstants.STEP_DATA;
         }
 
-        if (request == null || !(request instanceof GetJsonZosmfRequest)) {
+        if (!(request instanceof GetJsonZosmfRequest)) {
             request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.GET_JSON);
         }
         request.setUrl(url);

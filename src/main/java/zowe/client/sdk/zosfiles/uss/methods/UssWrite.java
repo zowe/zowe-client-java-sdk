@@ -116,7 +116,7 @@ public class UssWrite {
             if (writeInputData.getBinaryContent().isEmpty()) {
                 LOG.debug("binaryContent is empty");
             }
-            if (request == null || !(request instanceof PutStreamZosmfRequest)) {
+            if (!(request instanceof PutStreamZosmfRequest)) {
                 request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_STREAM);
             }
             request.setBody(writeInputData.getBinaryContent().orElse(new byte[0]));
@@ -132,7 +132,7 @@ public class UssWrite {
             if (writeInputData.getTextContent().isEmpty()) {
                 LOG.debug("textContent is empty");
             }
-            if (request == null || !(request instanceof PutTextZosmfRequest)) {
+            if (!(request instanceof PutTextZosmfRequest)) {
                 request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_TEXT);
             }
             request.setBody(writeInputData.getTextContent().orElse(""));

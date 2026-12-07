@@ -35,7 +35,7 @@ public class WorkflowCancel {
     private static final String CANCEL_CONTEXT = "cancel";
 
     private final ZosConnection connection;
-    private ZosmfRequest request;
+    private final ZosmfRequest request;
 
     /**
      * WorkflowCancel constructor.
@@ -45,6 +45,7 @@ public class WorkflowCancel {
     public WorkflowCancel(final ZosConnection connection) {
         ValidateUtils.checkNullParameter(connection, "connection");
         this.connection = connection;
+        this.request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_JSON);
     }
 
     /**
@@ -72,9 +73,12 @@ public class WorkflowCancel {
      * <p>
      * Canceling a workflow does not undo any actions already performed.
      * A canceled workflow cannot be resumed.
+     * <p>
+     * Only the workflow owner can cancel a workflow.
+     * A workflow with automation in progress cannot be canceled.
      *
      * @param workflowKey workflow key identifying the workflow to cancel
-     * @return WorkflowCancelResponse object containing the canceled workflow name
+     * @return WorkflowCancelResponse object containing the new name of the canceled workflow
      * @throws ZosmfRequestException request error state
      */
     public WorkflowCancelResponse cancel(final String workflowKey) throws ZosmfRequestException {
@@ -86,9 +90,6 @@ public class WorkflowCancel {
                 EncodeUtils.encodeURIComponent(workflowKey) +
                 WorkflowConstants.OPERATIONS_CANCEL;
 
-        if (request == null) {
-            request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_JSON);
-        }
         request.setUrl(url);
         request.setBody("{}");
 
