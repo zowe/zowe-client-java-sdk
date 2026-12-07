@@ -180,10 +180,8 @@ public class DsnGet {
         request.setUrl(url);
 
         final Response response = request.executeRequest();
-
         final byte[] content = (byte[]) response.getResponsePhrase()
                 .orElseThrow(() -> new IllegalStateException("no dsn get response phrase"));
-
         this.etag = response.getHeader("ETag").orElse(null);
 
         return new ByteArrayInputStream(content);
