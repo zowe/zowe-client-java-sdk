@@ -50,11 +50,6 @@ public class UssGetInputData {
     private final Integer maxreturnsize;
 
     /**
-     * Internal use to count number of query parameters specified
-     */
-    private final int queryCount;
-
-    /**
      * If true, performs binary read instead of text.
      */
     private final boolean binary;
@@ -88,7 +83,6 @@ public class UssGetInputData {
         this.research = builder.research;
         this.insensitive = builder.insensitive;
         this.maxreturnsize = builder.maxreturnsize;
-        this.queryCount = builder.queryCount;
         this.binary = builder.binary;
         this.recordsRange = builder.recordsRange;
     }
@@ -130,15 +124,6 @@ public class UssGetInputData {
     }
 
     /**
-     * Retrieve queryCount value
-     *
-     * @return queryCount value
-     */
-    public int getQueryCount() {
-        return queryCount;
-    }
-
-    /**
      * Retrieve is binary specified
      *
      * @return boolean true or false
@@ -168,7 +153,6 @@ public class UssGetInputData {
                 ", research=" + research +
                 ", insensitive=" + insensitive +
                 ", maxreturnsize=" + maxreturnsize +
-                ", queryCount=" + queryCount +
                 ", binary=" + binary +
                 ", recordsRange=" + recordsRange +
                 '}';
@@ -204,11 +188,6 @@ public class UssGetInputData {
          * The default, if not specified, is 100.
          */
         private Integer maxreturnsize;
-
-        /**
-         * Internal use to count the number of query parameters specified
-         */
-        private int queryCount = 0;
 
         /**
          * If true, performs binary read instead of text.
@@ -251,7 +230,6 @@ public class UssGetInputData {
                 throw new IllegalStateException("cannot specify both search and research parameters");
             }
             this.search = search;
-            queryCount++;
             return this;
         }
 
@@ -266,7 +244,6 @@ public class UssGetInputData {
                 throw new IllegalStateException("cannot specify both search and research parameters");
             }
             this.research = research;
-            queryCount++;
             return this;
         }
 
@@ -278,7 +255,6 @@ public class UssGetInputData {
          */
         public Builder insensitive(final boolean insensitive) {
             this.insensitive = insensitive;
-            queryCount++;
             return this;
         }
 
@@ -290,7 +266,6 @@ public class UssGetInputData {
          */
         public Builder maxreturnsize(final int maxreturnsize) {
             this.maxreturnsize = maxreturnsize;
-            queryCount++;
             return this;
         }
 
