@@ -58,10 +58,10 @@ public class DsnWrite {
     DsnWrite(final ZosConnection connection, final ZosmfRequest request) {
         ValidateUtils.checkNullParameter(connection, "connection");
         ValidateUtils.checkNullParameter(request, "request");
-        this.connection = connection;
         if (!(request instanceof PutTextZosmfRequest)) {
             throw new IllegalStateException("PUT_TEXT request type required");
         }
+        this.connection = connection;
         this.request = request;
     }
 

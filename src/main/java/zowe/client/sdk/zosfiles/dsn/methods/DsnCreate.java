@@ -59,10 +59,10 @@ public class DsnCreate {
     DsnCreate(final ZosConnection connection, final ZosmfRequest request) {
         ValidateUtils.checkNullParameter(connection, "connection");
         ValidateUtils.checkNullParameter(request, "request");
-        this.connection = connection;
         if (!(request instanceof PostJsonZosmfRequest)) {
             throw new IllegalStateException("POST_JSON request type required");
         }
+        this.connection = connection;
         this.request = request;
     }
 

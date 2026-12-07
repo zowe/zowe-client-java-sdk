@@ -68,10 +68,10 @@ public class DsnGet {
     DsnGet(final ZosConnection connection, final ZosmfRequest request) {
         ValidateUtils.checkNullParameter(connection, "connection");
         ValidateUtils.checkNullParameter(request, "request");
-        this.connection = connection;
         if (!(request instanceof GetStreamZosmfRequest)) {
             throw new IllegalStateException("GET_STREAM request type required");
         }
+        this.connection = connection;
         this.request = request;
     }
 
