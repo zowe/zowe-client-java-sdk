@@ -357,11 +357,9 @@ public class UssWriteExp extends TstZosConnection {
             UssGet ussGet = new UssGet(connection);
             String currentContent = ussGet.getText(fileNamePath);
             System.out.println(currentContent);
-
-            String etag = ussGet.getEtag().orElseThrow(() ->
-                    new IllegalStateException("no ETag returned for USS file"));
-
+            
             UssWrite ussWrite = new UssWrite(connection);
+            String etag = ussGet.getEtag();
             ussWrite.setEtag(etag);
             response = ussWrite.writeText(fileNamePath, content);
         } catch (ZosmfRequestException e) {

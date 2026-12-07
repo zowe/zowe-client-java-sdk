@@ -1041,10 +1041,8 @@ public class DsnWriteExp extends TstZosConnection {
                 System.out.println(new String(inputStream.readAllBytes(), StandardCharsets.UTF_8));
             }
 
-            String etag = dsnGet.getEtag()
-                    .orElseThrow(() -> new IllegalStateException("no ETag returned"));
-
             DsnWrite dsnWrite = new DsnWrite(connection);
+            String etag = dsnGet.getEtag();
             dsnWrite.setEtag(etag);
             Response response = dsnWrite.write(targetName, content);
             System.out.println(response.toString());
