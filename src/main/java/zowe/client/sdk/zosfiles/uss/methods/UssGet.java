@@ -112,7 +112,9 @@ public class UssGet {
         ValidateUtils.checkIllegalParameter(fileNamePath, "fileNamePath");
         ValidateUtils.checkNullParameter(getInputData, "getInputData");
 
-        final StringBuilder url = new StringBuilder(connection.getZosmfUrl() + ZosFilesConstants.RESOURCE + ZosFilesConstants.RES_USS_FILES +
+        final StringBuilder url = new StringBuilder(connection.getZosmfUrl() +
+                ZosFilesConstants.RESOURCE +
+                ZosFilesConstants.RES_USS_FILES +
                 EncodeUtils.encodeURIComponent(FileUtils.validatePath(fileNamePath)));
 
         getInputData.getSearch().ifPresent(str -> url.append("?search=").append(EncodeUtils.encodeURIComponent(str)));
@@ -151,9 +153,7 @@ public class UssGet {
         request.setUrl(url.toString());
 
         final Response response = request.executeRequest();
-
         this.etag = response.getHeader("ETag").orElse(null);
-
         return response;
     }
 
