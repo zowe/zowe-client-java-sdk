@@ -19,7 +19,9 @@ import zowe.client.sdk.utility.ValidateUtils;
 import zowe.client.sdk.zosfiles.ZosFilesConstants;
 import zowe.client.sdk.zosfiles.uss.input.UssGetInputData;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -117,22 +119,21 @@ public class UssGet {
                 ZosFilesConstants.RES_USS_FILES +
                 EncodeUtils.encodeURIComponent(FileUtils.validatePath(fileNamePath)));
 
-        getInputData.getSearch().ifPresent(str -> url.append("?search=").append(EncodeUtils.encodeURIComponent(str)));
-        getInputData.getResearch().ifPresent(str -> url.append("?research=").append(EncodeUtils.encodeURIComponent(str)));
+        final List<String> queryParams = new ArrayList<>();
+
+        getInputData.getSearch().ifPresent(str -> queryParams.add("search=" + EncodeUtils.encodeURIComponent(str)));
+
+        getInputData.getResearch().ifPresent(str -> queryParams.add("research=" + EncodeUtils.encodeURIComponent(str)));
+
         if (!getInputData.isInsensitive()) {
-            if (getInputData.getQueryCount() > 1) {
-                url.append("&insensitive=false");
-            } else {
-                url.append("?insensitive=false");
-            }
+            queryParams.add("insensitive=false");
         }
-        getInputData.getMaxReturnSize().ifPresent(size -> {
-            if (getInputData.getQueryCount() > 1) {
-                url.append("&maxreturnsize=").append(size);
-            } else {
-                url.append("?maxreturnsize=").append(size);
-            }
-        });
+
+        getInputData.getMaxReturnSize().ifPresent(size -> queryParams.add("maxreturnsize=" + size));
+
+        if (!queryParams.isEmpty()) {
+            url.append("?").append(String.join("&", queryParams));
+        }
 
         final Map<String, String> headers = new HashMap<>();
 
