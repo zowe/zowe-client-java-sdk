@@ -20,6 +20,8 @@ import zowe.client.sdk.rest.Response;
 import zowe.client.sdk.rest.ZosmfRequest;
 import zowe.client.sdk.rest.exception.ZosmfRequestException;
 
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
@@ -67,33 +69,37 @@ public class DsnWriteTest {
         assertEquals("{}", response.getResponsePhrase().orElse("n\\a").toString());
         assertEquals(200, response.getStatusCode().orElse(-1));
         assertEquals("success", response.getStatusText().orElse("n\\a"));
-        assertEquals("https://1:443/zosmf/restfiles/ds/TEXT_PDS", mockTextPutRequest.getUrl());
+        assertEquals("https://1:443/zosmf/restfiles/ds/TEXT_PDS",
+                mockTextPutRequest.getUrl());
     }
 
     @Test
     public void tstDsnWriteMemberTokenSuccess() throws ZosmfRequestException {
-        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequestToken);
-        final Response response = dsnWrite.write("TEXT_PDS", "data");
-        assertEquals("{X-CSRF-ZOSMF-HEADER=true, Content-Type=text/plain; charset=UTF-8}",
-                mockTextPutRequestToken.getHeaders().toString());
+        final DsnWrite dsnWrite = new DsnWrite(tokenConnection, mockTextPutRequestToken);
+        final Response response = dsnWrite.write("TEXT_PDS", "MEMBER", "data");
+        assertEquals(Map.of(
+                "X-CSRF-ZOSMF-HEADER", "true",
+                "Content-Type", "text/plain; charset=UTF-8"
+        ), mockTextPutRequestToken.getHeaders());
         assertEquals("{}", response.getResponsePhrase().orElse("n\\a").toString());
         assertEquals(200, response.getStatusCode().orElse(-1));
         assertEquals("success", response.getStatusText().orElse("n\\a"));
-        assertEquals("https://1:443/zosmf/restfiles/ds/TEXT_PDS", mockTextPutRequestToken.getUrl());
+        assertEquals("https://1:443/zosmf/restfiles/ds/TEXT_PDS(MEMBER)",
+                mockTextPutRequestToken.getUrl());
     }
 
     @Test
-    public void tstDsnWriteSecondaryConstructorWithValidRequestType() {
-        ZosConnection connection = Mockito.mock(ZosConnection.class);
-        ZosmfRequest request = Mockito.mock(PutTextZosmfRequest.class);
-        DsnWrite dsnWrite = new DsnWrite(connection, request);
+    public void tstDsnWriteSecondaryConstructorWithValidRequestTypeSuccess() {
+        final ZosConnection connection = Mockito.mock(ZosConnection.class);
+        final ZosmfRequest request = Mockito.mock(PutTextZosmfRequest.class);
+        final DsnWrite dsnWrite = new DsnWrite(connection, request);
         assertNotNull(dsnWrite);
     }
 
     @Test
-    public void tstDsnWriteSecondaryConstructorWithNullConnection() {
-        ZosmfRequest request = Mockito.mock(PutTextZosmfRequest.class);
-        NullPointerException exception = assertThrows(
+    public void tstDsnWriteSecondaryConstructorWithNullConnectionFailure() {
+        final ZosmfRequest request = Mockito.mock(PutTextZosmfRequest.class);
+        final NullPointerException exception = assertThrows(
                 NullPointerException.class,
                 () -> new DsnWrite(null, request)
         );
@@ -101,9 +107,9 @@ public class DsnWriteTest {
     }
 
     @Test
-    public void tstDsnWriteSecondaryConstructorWithNullRequest() {
-        ZosConnection connection = Mockito.mock(ZosConnection.class);
-        NullPointerException exception = assertThrows(
+    public void tstDsnWriteSecondaryConstructorWithNullRequestFailure() {
+        final ZosConnection connection = Mockito.mock(ZosConnection.class);
+        final NullPointerException exception = assertThrows(
                 NullPointerException.class,
                 () -> new DsnWrite(connection, null)
         );
@@ -111,10 +117,10 @@ public class DsnWriteTest {
     }
 
     @Test
-    public void tstDsnWriteSecondaryConstructorWithInvalidRequestType() {
-        ZosConnection connection = Mockito.mock(ZosConnection.class);
-        ZosmfRequest request = Mockito.mock(ZosmfRequest.class); // Not a PutTextZosmfRequest
-        IllegalStateException exception = assertThrows(
+    public void tstDsnWriteSecondaryConstructorWithInvalidRequestTypeFailure() {
+        final ZosConnection connection = Mockito.mock(ZosConnection.class);
+        final ZosmfRequest request = Mockito.mock(ZosmfRequest.class);
+        final IllegalStateException exception = assertThrows(
                 IllegalStateException.class,
                 () -> new DsnWrite(connection, request)
         );
@@ -122,15 +128,15 @@ public class DsnWriteTest {
     }
 
     @Test
-    public void tstDsnWritePrimaryConstructorWithValidConnection() {
-        ZosConnection connection = Mockito.mock(ZosConnection.class);
-        DsnWrite dsnWrite = new DsnWrite(connection);
+    public void tstDsnWritePrimaryConstructorWithValidConnectionSuccess() {
+        final ZosConnection connection = Mockito.mock(ZosConnection.class);
+        final DsnWrite dsnWrite = new DsnWrite(connection);
         assertNotNull(dsnWrite);
     }
 
     @Test
-    public void tstDsnWritePrimaryConstructorWithNullConnection() {
-        NullPointerException exception = assertThrows(
+    public void tstDsnWritePrimaryConstructorWithNullConnectionFailure() {
+        final NullPointerException exception = assertThrows(
                 NullPointerException.class,
                 () -> new DsnWrite(null)
         );
@@ -140,11 +146,216 @@ public class DsnWriteTest {
     @Test
     public void tstDsnWriteNullContentFailure() {
         final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
-        NullPointerException exception = assertThrows(
+        final NullPointerException exception = assertThrows(
                 NullPointerException.class,
                 () -> dsnWrite.write("TEXT_PDS", null)
         );
         assertEquals("content is null", exception.getMessage());
+    }
+
+    @Test
+    public void tstDsnWriteNullDatasetNameFailure() {
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+        final IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> dsnWrite.write(null, "data")
+        );
+        assertEquals("datasetName is either null or empty", exception.getMessage());
+    }
+
+    @Test
+    public void tstDsnWriteBlankDatasetNameFailure() {
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+        final IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> dsnWrite.write(" ", "data")
+        );
+        assertEquals("datasetName is either null or empty", exception.getMessage());
+    }
+
+    @Test
+    public void tstDsnWriteNullMemberNameFailure() {
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+        final IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> dsnWrite.write("TEXT_PDS", null, "data")
+        );
+        assertEquals("memberName is either null or empty", exception.getMessage());
+    }
+
+    @Test
+    public void tstDsnWriteBlankMemberNameFailure() {
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+        final IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> dsnWrite.write("TEXT_PDS", " ", "data")
+        );
+        assertEquals("memberName is either null or empty", exception.getMessage());
+    }
+
+    @Test
+    public void tstDsnWriteEmptyContentSuccess() throws ZosmfRequestException {
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+        final Response response = dsnWrite.write("TEXT_PDS", "");
+        assertEquals(200, response.getStatusCode().orElse(-1));
+        Mockito.verify(mockTextPutRequest).setBody("");
+    }
+
+    @Test
+    public void tstDsnWriteWithoutEtagSuccess() throws ZosmfRequestException {
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+        final Response response = dsnWrite.write("TEXT_PDS", "data");
+        assertEquals(200, response.getStatusCode().orElse(-1));
+        Mockito.verify(mockTextPutRequest).setHeaders(Map.of());
+    }
+
+    @Test
+    public void tstDsnWritePreconditionFailedWithEtagHintFailure() throws ZosmfRequestException {
+        final Response failResponse = new Response("", 412, "precondition failed");
+        Mockito.when(mockTextPutRequest.executeRequest())
+                .thenThrow(new ZosmfRequestException("http status error code: 412", failResponse));
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+        dsnWrite.setEtag("\"123456\"");
+
+        final ZosmfRequestException exception = assertThrows(
+                ZosmfRequestException.class,
+                () -> dsnWrite.write("TEXT_PDS", "data")
+        );
+
+        assertEquals("http status error code: 412, status text: precondition failed - " +
+                        "the supplied etag does not match the current file; re-fetch the etag and retry",
+                exception.getMessage());
+        assertSame(failResponse, exception.getResponse());
+    }
+
+    @Test
+    public void tstDsnWritePreconditionFailedWithoutEtagNoHintFailure() throws ZosmfRequestException {
+        final Response failResponse = new Response("", 412, "precondition failed");
+        Mockito.when(mockTextPutRequest.executeRequest())
+                .thenThrow(new ZosmfRequestException("http status error code: 412", failResponse));
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+
+        final ZosmfRequestException exception = assertThrows(
+                ZosmfRequestException.class,
+                () -> dsnWrite.write("TEXT_PDS", "data")
+        );
+
+        assertEquals("http status error code: 412", exception.getMessage());
+    }
+
+    @Test
+    public void tstDsnWriteWithEtagSuccess() throws ZosmfRequestException {
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+        dsnWrite.setEtag("\"123456\"");
+        final Response response = dsnWrite.write("TEXT_PDS", "data");
+        assertEquals(200, response.getStatusCode().orElse(-1));
+        Mockito.verify(mockTextPutRequest).setHeaders(
+                Map.of("If-Match", "\"123456\""));
+    }
+
+    @Test
+    public void tstDsnWriteMemberWithEtagSuccess() throws ZosmfRequestException {
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+        dsnWrite.setEtag("\"123456\"");
+        final Response response = dsnWrite.write("TEXT_PDS", "MEMBER", "data");
+        assertEquals(200, response.getStatusCode().orElse(-1));
+        assertEquals("https://1:443/zosmf/restfiles/ds/TEXT_PDS(MEMBER)",
+                mockTextPutRequest.getUrl());
+        Mockito.verify(mockTextPutRequest).setHeaders(
+                Map.of("If-Match", "\"123456\""));
+    }
+
+    @Test
+    public void tstDsnWriteTokenWithEtagSuccess() throws ZosmfRequestException {
+        final DsnWrite dsnWrite = new DsnWrite(tokenConnection, mockTextPutRequestToken);
+        dsnWrite.setEtag("\"123456\"");
+        final Response response = dsnWrite.write("TEXT_PDS", "data");
+        assertEquals(200, response.getStatusCode().orElse(-1));
+        assertEquals(Map.of(
+                "If-Match", "\"123456\"",
+                "X-CSRF-ZOSMF-HEADER", "true",
+                "Content-Type", "text/plain; charset=UTF-8"
+        ), mockTextPutRequestToken.getHeaders());
+    }
+
+    @Test
+    public void tstDsnWriteWithMultipleEtagValuesSuccess() throws ZosmfRequestException {
+        final DsnWrite dsnWrite = new DsnWrite(tokenConnection, mockTextPutRequestToken);
+
+        dsnWrite.setEtag("\"123456\"");
+        dsnWrite.write("TEXT_PDS", "data1");
+        assertEquals("\"123456\"", mockTextPutRequestToken.getHeaders().get("If-Match"));
+
+        dsnWrite.setEtag("\"654321\"");
+        dsnWrite.write("TEXT_PDS", "data2");
+        assertEquals("\"654321\"", mockTextPutRequestToken.getHeaders().get("If-Match"));
+    }
+
+    @Test
+    public void tstDsnWriteEtagResetSuccess() throws ZosmfRequestException {
+        final DsnWrite dsnWrite = new DsnWrite(tokenConnection, mockTextPutRequestToken);
+
+        dsnWrite.setEtag("\"123456\"");
+        dsnWrite.write("TEXT_PDS", "data1");
+        assertEquals("\"123456\"", mockTextPutRequestToken.getHeaders().get("If-Match"));
+
+        dsnWrite.write("TEXT_PDS", "data2");
+        assertFalse(mockTextPutRequestToken.getHeaders().containsKey("If-Match"));
+        assertEquals(Map.of(
+                "X-CSRF-ZOSMF-HEADER", "true",
+                "Content-Type", "text/plain; charset=UTF-8"
+        ), mockTextPutRequestToken.getHeaders());
+    }
+
+    @Test
+    public void tstDsnWriteEtagResetOnRequestFailureSuccess() throws ZosmfRequestException {
+        final DsnWrite dsnWrite = new DsnWrite(tokenConnection, mockTextPutRequestToken);
+
+        Mockito.when(mockTextPutRequestToken.executeRequest())
+                .thenThrow(new ZosmfRequestException("request failed"))
+                .thenReturn(new Response("{}", 200, "success"));
+
+        dsnWrite.setEtag("\"123456\"");
+
+        assertThrows(ZosmfRequestException.class,
+                () -> dsnWrite.write("TEXT_PDS", "data1"));
+
+        assertEquals("\"123456\"", mockTextPutRequestToken.getHeaders().get("If-Match"));
+
+        final Response response = dsnWrite.write("TEXT_PDS", "data2");
+        assertEquals(200, response.getStatusCode().orElse(-1));
+        assertFalse(mockTextPutRequestToken.getHeaders().containsKey("If-Match"));
+    }
+
+    @Test
+    public void tstSetEtagWithNullValueSuccess() throws ZosmfRequestException {
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+
+        dsnWrite.setEtag("\"123456\"");
+        dsnWrite.setEtag(null);
+        dsnWrite.write("TEXT_PDS", "data");
+
+        Mockito.verify(mockTextPutRequest).setHeaders(Map.of());
+    }
+
+    @Test
+    public void tstSetEtagWithEmptyValueFailure() {
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+        final IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> dsnWrite.setEtag("")
+        );
+        assertEquals("etag is either null or empty", exception.getMessage());
+    }
+
+    @Test
+    public void tstSetEtagWithBlankValueFailure() {
+        final DsnWrite dsnWrite = new DsnWrite(connection, mockTextPutRequest);
+        final IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> dsnWrite.setEtag(" ")
+        );
+        assertEquals("etag is either null or empty", exception.getMessage());
     }
 
 }

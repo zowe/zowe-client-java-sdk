@@ -9,9 +9,7 @@
  */
 package zowe.client.sdk.rest;
 
-import kong.unirest.core.Cookie;
-import kong.unirest.core.HttpResponse;
-import kong.unirest.core.JsonNode;
+import kong.unirest.core.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -397,4 +395,145 @@ public class ZoweRequestTest {
         assertTrue(thrown.getMessage().contains("Not Found"));
     }
 
+    @Test
+    public void tstBuildResponseWithCookiesAndHeadersSuccess() throws ZosmfRequestException {
+        final Cookies cookies = Mockito.mock(Cookies.class);
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"12345\"");
+        Mockito.when(mockReply.getStatus()).thenReturn(200);
+        Mockito.when(mockReply.getStatusText()).thenReturn("OK");
+        Mockito.when(mockReply.getBody()).thenReturn(new JsonNode("{\"name\":\"test\"}"));
+        Mockito.when(mockReply.getCookies()).thenReturn(cookies);
+        Mockito.when(mockReply.getHeaders()).thenReturn(headers);
+
+        final ZosmfRequest request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_JSON);
+        final Response response = request.buildResponse(mockReply);
+
+        assertSame(cookies, response.getTokens());
+        assertSame(headers, response.getHeaders());
+        assertEquals("\"12345\"", response.getHeader("etag").orElseThrow());
+        assertEquals("{\"name\":\"test\"}", response.getResponsePhraseAsString().orElseThrow());
+    }
+
+    @Test
+    public void tstBuildResponseWithJsonArrayAndHeadersSuccess() throws ZosmfRequestException {
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"array\"");
+        Mockito.when(mockReply.getStatus()).thenReturn(200);
+        Mockito.when(mockReply.getStatusText()).thenReturn("OK");
+        Mockito.when(mockReply.getBody()).thenReturn(new JsonNode("[1,2]"));
+        Mockito.when(mockReply.getHeaders()).thenReturn(headers);
+
+        final ZosmfRequest request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_JSON);
+        final Response response = request.buildResponse(mockReply);
+
+        assertSame(headers, response.getHeaders());
+        assertNull(response.getTokens());
+        assertEquals("[1,2]", response.getResponsePhraseAsString().orElseThrow());
+    }
+
+    @Test
+    public void tstBuildResponseWithStringAndHeadersSuccess() throws ZosmfRequestException {
+        @SuppressWarnings("unchecked") final HttpResponse<String> reply = Mockito.mock(HttpResponse.class);
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"text\"");
+        Mockito.when(reply.getStatus()).thenReturn(200);
+        Mockito.when(reply.getStatusText()).thenReturn("OK");
+        Mockito.when(reply.getBody()).thenReturn("sample response");
+        Mockito.when(reply.getHeaders()).thenReturn(headers);
+
+        final ZosmfRequest request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_JSON);
+        final Response response = request.buildResponse(reply);
+
+        assertSame(headers, response.getHeaders());
+        assertEquals("sample response", response.getResponsePhraseAsString().orElseThrow());
+        assertEquals("\"text\"", response.getHeader("ETag").orElseThrow());
+    }
+
+    @Test
+    public void tstBuildResponseWithByteArrayAndHeadersSuccess() throws ZosmfRequestException {
+        @SuppressWarnings("unchecked") final HttpResponse<byte[]> reply = Mockito.mock(HttpResponse.class);
+        final byte[] bytes = {1, 2, 3};
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"binary\"");
+        Mockito.when(reply.getStatus()).thenReturn(200);
+        Mockito.when(reply.getStatusText()).thenReturn("OK");
+        Mockito.when(reply.getBody()).thenReturn(bytes);
+        Mockito.when(reply.getHeaders()).thenReturn(headers);
+
+        final ZosmfRequest request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_JSON);
+        final Response response = request.buildResponse(reply);
+
+        assertSame(headers, response.getHeaders());
+        assertArrayEquals(bytes, response.getResponsePhraseAsBytes().orElseThrow());
+        assertEquals("\"binary\"", response.getHeader("ETag").orElseThrow());
+    }
+
+    @Test
+    public void tstBuildResponseWithNoContentAndHeadersSuccess() throws ZosmfRequestException {
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"updated\"");
+        Mockito.when(mockReply.getStatus()).thenReturn(204);
+        Mockito.when(mockReply.getStatusText()).thenReturn("No Content");
+        Mockito.when(mockReply.getHeaders()).thenReturn(headers);
+
+        final ZosmfRequest request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_JSON);
+        final Response response = request.buildResponse(mockReply);
+
+        assertEquals(204, response.getStatusCode().orElseThrow());
+        assertEquals("No Content", response.getResponsePhraseAsString().orElseThrow());
+        assertSame(headers, response.getHeaders());
+        assertEquals("\"updated\"", response.getHeader("ETag").orElseThrow());
+    }
+
+    @Test
+    public void tstBuildResponseWithNullHeadersSuccess() throws ZosmfRequestException {
+        Mockito.when(mockReply.getStatus()).thenReturn(200);
+        Mockito.when(mockReply.getStatusText()).thenReturn("OK");
+        Mockito.when(mockReply.getBody()).thenReturn(new JsonNode("{}"));
+        Mockito.when(mockReply.getHeaders()).thenReturn(null);
+
+        final ZosmfRequest request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_JSON);
+        final Response response = request.buildResponse(mockReply);
+
+        assertNull(response.getHeaders());
+        assertFalse(response.getHeader("ETag").isPresent());
+    }
+
+    @Test
+    public void tstBuildResponseWithNullBodyAndHeadersSuccess() throws ZosmfRequestException {
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"empty\"");
+        Mockito.when(mockReply.getStatus()).thenReturn(200);
+        Mockito.when(mockReply.getStatusText()).thenReturn("OK");
+        Mockito.when(mockReply.getBody()).thenReturn(null);
+        Mockito.when(mockReply.getHeaders()).thenReturn(headers);
+
+        final ZosmfRequest request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_JSON);
+        final Response response = request.buildResponse(mockReply);
+
+        assertFalse(response.hasResponsePhrase());
+        assertSame(headers, response.getHeaders());
+        assertEquals("\"empty\"", response.getHeader("ETag").orElseThrow());
+    }
+
+    @Test
+    public void tstBuildResponseWithHeadersOnHttpErrorFailure() {
+        final Headers headers = new Headers();
+        headers.add("ETag", "\"current\"");
+        Mockito.when(mockReply.getStatus()).thenReturn(412);
+        Mockito.when(mockReply.getStatusText()).thenReturn("Precondition Failed");
+        Mockito.when(mockReply.getBody()).thenReturn(new JsonNode("{}"));
+        Mockito.when(mockReply.getHeaders()).thenReturn(headers);
+
+        final ZosmfRequest request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_JSON);
+        final ZosmfRequestException exception = assertThrows(ZosmfRequestException.class,
+                () -> request.buildResponse(mockReply));
+
+        assertTrue(exception.getMessage().contains("412"));
+        assertSame(headers, exception.getResponse().getHeaders());
+        assertEquals("\"current\"", exception.getResponse().getHeader("ETag").orElseThrow());
+    }
+
 }
+

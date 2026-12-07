@@ -14,8 +14,11 @@ import zowe.client.sdk.rest.*;
 import zowe.client.sdk.rest.exception.ZosmfRequestException;
 import zowe.client.sdk.rest.type.ZosmfRequestType;
 import zowe.client.sdk.utility.EncodeUtils;
+import zowe.client.sdk.utility.EtagUtils;
 import zowe.client.sdk.utility.ValidateUtils;
 import zowe.client.sdk.zosfiles.ZosFilesConstants;
+
+import java.util.Map;
 
 /**
  * Provides write dataset and member functionality
@@ -30,6 +33,7 @@ public class DsnWrite {
 
     private final ZosConnection connection;
     private final ZosmfRequest request;
+    private String etag;
 
     /**
      * DsnWrite Constructor
@@ -100,7 +104,37 @@ public class DsnWrite {
         request.setUrl(url);
         request.setBody(content);
 
-        return request.executeRequest();
+        request.setHeaders(etag != null
+                ? Map.of("If-Match", etag)
+                : Map.of());
+
+        try {
+            return request.executeRequest();
+        } catch (ZosmfRequestException e) {
+            throw EtagUtils.toEtagException(e, etag);
+        } finally {
+            this.etag = null;
+        }
+    }
+
+    /**
+     * Set the ETag value used for conditional write processing.
+     * <p>
+     * The ETag is supplied through the HTTP If-Match request header
+     * to prevent overwriting content that has been modified since
+     * its retrieval.
+     * <p>
+     * The ETag applies only to the next write request and is cleared
+     * before the request is executed, regardless of its outcome.
+     *
+     * @param etag ETag value obtained from a previous content retrieval,
+     *             or null to clear the configured value
+     */
+    public void setEtag(final String etag) {
+        if (etag != null) {
+            ValidateUtils.checkIllegalParameter(etag, "etag");
+        }
+        this.etag = etag;
     }
 
 }

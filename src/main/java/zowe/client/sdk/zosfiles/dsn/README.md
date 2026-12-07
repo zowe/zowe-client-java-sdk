@@ -930,6 +930,10 @@ public class DsnListExp extends TstZosConnection {
 
 **Write to dataset and member**
 
+`DsnWrite` also supports conditional writes using an ETag obtained from a previous `DsnGet` retrieval. Request the ETag using `returnEtag(true)` and pass it unchanged to `DsnWrite.setEtag()`. The SDK sends it in the HTTP `If-Match` request header to prevent overwriting content that has changed since retrieval.
+
+The configured ETag is used for a single write request and cleared before execution. If no ETag is returned during retrieval, the conditional write example below stops rather than performing an unconditional write.
+
 ````java
 package zowe.client.sdk.examples.zosfiles.dsn;
 
@@ -938,7 +942,13 @@ import zowe.client.sdk.core.ZosConnectionFactory;
 import zowe.client.sdk.examples.TstZosConnection;
 import zowe.client.sdk.rest.Response;
 import zowe.client.sdk.rest.exception.ZosmfRequestException;
+import zowe.client.sdk.zosfiles.dsn.input.DsnDownloadInputData;
+import zowe.client.sdk.zosfiles.dsn.methods.DsnGet;
 import zowe.client.sdk.zosfiles.dsn.methods.DsnWrite;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Class example to showcase WriteDataset functionality via DsnWrite class.
@@ -965,10 +975,12 @@ public class DsnWriteExp extends TstZosConnection {
         var content = "NEW CONTENT\nTHE SECOND LINE UPDATED";
         DsnWriteExp.writeToDsnMember(datasetName, member, content);
         DsnWriteExp.writeToDsnSequential(datasetSeqName, content);
+        DsnWriteExp.writeToDsnWithEtag(String.format("%s(%s)", datasetName, member), content);
+        DsnWriteExp.writeToDsnWithEtag(datasetSeqName, content);
     }
 
     /**
-     * Write to the given member name specified replacing its content. If it does exist, it will be created.
+     * Write to the given member name specified replacing its content. If it does not exist, it will be created.
      *
      * @param datasetName name of a dataset where the member should be located (e.g. 'DATASET.LIB')
      * @param member      name of member to write
@@ -1010,8 +1022,41 @@ public class DsnWriteExp extends TstZosConnection {
         System.out.println(response.toString());
     }
 
+    /**
+     * Retrieve and conditionally write to an existing sequential dataset or dataset member using an ETag.
+     * <p>
+     * The ETag ensures that the content has not changed since retrieval.
+     *
+     * @param targetName sequential dataset or dataset member (e.g. 'DATASET.LIB(MEMBER)')
+     * @param content    new content for write
+     */
+    public static void writeToDsnWithEtag(String targetName, String content) {
+        DsnGet dsnGet = new DsnGet(connection);
+        DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder()
+                .returnEtag(true)
+                .build();
+       
+        try (InputStream inputStream = dsnGet.get(targetName, downloadInputData)) {
+            System.out.println(new String(inputStream.readAllBytes(), StandardCharsets.UTF_8));
+
+            DsnWrite dsnWrite = new DsnWrite(connection);
+            String etag = dsnGet.getEtag();
+            dsnWrite.setEtag(etag);
+            Response response = dsnWrite.write(targetName, content);
+            System.out.println(response.toString());
+        } catch (ZosmfRequestException e) {
+            String errMsg = e.getMessage();
+            if (e.getResponse() != null && e.getResponse().hasTextResponsePhrase()) {
+                errMsg = e.getResponse().getResponsePhraseAsString().orElse(errMsg);
+            }
+            throw new RuntimeException(errMsg, e);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 }
-`````
+````
 
 Connection setup
 

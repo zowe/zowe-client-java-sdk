@@ -21,8 +21,8 @@ import zowe.client.sdk.core.SshConnection;
 import zowe.client.sdk.zosuss.exception.UssCmdException;
 import zowe.client.sdk.zosuss.response.UssCmdResponse;
 
-import java.io.OutputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
 import java.net.SocketTimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 

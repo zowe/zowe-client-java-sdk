@@ -43,6 +43,7 @@ public class DsnGet {
 
     private final ZosConnection connection;
     private final ZosmfRequest request;
+    private String etag;
 
     /**
      * DsnGet Constructor
@@ -107,6 +108,13 @@ public class DsnGet {
 
     /**
      * Retrieve sequential dataset or dataset member content
+     * <p>
+     * If the response contains an ETag, it can be retrieved using
+     * {@link #getEtag()} after successful content retrieval.
+     * The previously stored ETag is cleared on each invocation.
+     * <p>
+     * This method and {@link #getEtag()} are not intended to be
+     * used concurrently on the same DsnGet instance.
      *
      * @param targetName        name of a sequential dataset e.g., DATASET.SEQ.DATA
      *                          or a dataset member e.g., DATASET.LIB(MEMBER)
@@ -116,6 +124,8 @@ public class DsnGet {
      */
     public InputStream get(final String targetName, final DsnDownloadInputData downloadInputData)
             throws ZosmfRequestException {
+        this.etag = null;
+
         ValidateUtils.checkIllegalParameter(targetName, "targetName");
         ValidateUtils.checkNullParameter(downloadInputData, "downloadInputData");
 
@@ -169,8 +179,21 @@ public class DsnGet {
         request.setHeaders(headers);
         request.setUrl(url);
 
-        return new ByteArrayInputStream((byte[]) request.executeRequest().getResponsePhrase()
-                .orElseThrow(() -> new IllegalStateException("no dsn get response phrase")));
+        final Response response = request.executeRequest();
+        final byte[] content = (byte[]) response.getResponsePhrase()
+                .orElseThrow(() -> new IllegalStateException("no dsn get response phrase"));
+        this.etag = response.getHeader("ETag").orElse(null);
+
+        return new ByteArrayInputStream(content);
+    }
+
+    /**
+     * Retrieve etag value
+     *
+     * @return string value
+     */
+    public String getEtag() {
+        return etag;
     }
 
 }

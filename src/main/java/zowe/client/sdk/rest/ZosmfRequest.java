@@ -419,8 +419,8 @@ public abstract class ZosmfRequest {
      * @return Response object
      * @throws ZosmfRequestException request error state
      */
-    @SuppressWarnings("unchecked")
-    public <T> Response buildResponse(HttpResponse<T> reply) throws ZosmfRequestException {
+    public <T> Response buildResponse(final HttpResponse<T> reply)
+            throws ZosmfRequestException {
         final int statusCode = reply.getStatus();
         if (statusCode == 0) {
             throw new IllegalStateException("zero number status code return");
@@ -428,54 +428,44 @@ public abstract class ZosmfRequest {
 
         String statusText;
         if (reply.getStatusText() == null || reply.getStatusText().isBlank()) {
-            statusText = RestConstant.HTTP_STATUS.get(reply.getStatus());
+            statusText = RestConstant.HTTP_STATUS.get(statusCode);
         } else {
             statusText = reply.getStatusText();
         }
+
         if (statusText == null || statusText.isBlank()) {
             statusText = "n\\a";
         }
 
-        Response response;
+        final Object body = reply.getBody();
+        final Object responsePhrase;
+
         if (statusText.toLowerCase().contains("no content")) {
-            response = reply.getCookies() != null ?
-                    new Response(statusText, statusCode, statusText, reply.getCookies()) :
-                    new Response(statusText, statusCode, statusText);
-        } else if (reply.getBody() instanceof JsonNode) {
-            final HttpResponse<JsonNode> jsonReply = (HttpResponse<JsonNode>) reply;
-            if (reply.getCookies() != null) {
-                response = jsonReply.getBody().isArray() ?
-                        new Response(jsonReply.getBody().getArray(), statusCode, statusText, reply.getCookies()) :
-                        new Response(jsonReply.getBody().getObject(), statusCode, statusText, reply.getCookies());
-            } else {
-                response = jsonReply.getBody().isArray() ?
-                        new Response(jsonReply.getBody().getArray(), statusCode, statusText) :
-                        new Response(jsonReply.getBody().getObject(), statusCode, statusText);
-            }
-        } else if (reply.getBody() instanceof String) {
-            final HttpResponse<String> stringReply = (HttpResponse<String>) reply;
-            response = reply.getCookies() != null ?
-                    new Response(stringReply.getBody(), statusCode, statusText, reply.getCookies()) :
-                    new Response(stringReply.getBody(), statusCode, statusText);
-        } else if (reply.getBody() instanceof byte[]) {
-            final HttpResponse<byte[]> byteReply = (HttpResponse<byte[]>) reply;
-            response = reply.getCookies() != null ?
-                    new Response(byteReply.getBody(), statusCode, statusText, reply.getCookies()) :
-                    new Response(byteReply.getBody(), statusCode, statusText);
+            responsePhrase = statusText;
+        } else if (body instanceof JsonNode) {
+            final JsonNode jsonNode = (JsonNode) body;
+            responsePhrase = jsonNode.isArray()
+                    ? jsonNode.getArray()
+                    : jsonNode.getObject();
+        } else if (body instanceof String || body instanceof byte[]) {
+            responsePhrase = body;
         } else if (reply.getParsingError().isPresent()) {
-            final HttpResponse<JsonNode> jsonReply = (HttpResponse<JsonNode>) reply;
-            final String errMsg = jsonReply.getParsingError().get().getMessage();
-            final String originalBody = jsonReply.getParsingError().get().getOriginalBody();
+            final String errMsg = reply.getParsingError().get().getMessage();
+            final String originalBody = reply.getParsingError().get().getOriginalBody();
             LOG.debug("Unirest parsing error: {} {}", errMsg, originalBody);
-            response = reply.getCookies() != null ?
-                    new Response(originalBody, statusCode, statusText, reply.getCookies()) :
-                    new Response(originalBody, statusCode, statusText);
+            responsePhrase = originalBody;
         } else {
             LOG.debug("no reply instanceof found");
-            response = reply.getCookies() != null ?
-                    new Response(null, statusCode, statusText, reply.getCookies()) :
-                    new Response(null, statusCode, statusText);
+            responsePhrase = null;
         }
+
+        final Response response = new Response(
+                responsePhrase,
+                statusCode,
+                statusText,
+                reply.getCookies(),
+                reply.getHeaders()
+        );
 
         if (!(statusCode >= 100 && statusCode <= 299)) {
             throw new ZosmfRequestException(httpErrorMsg(response, statusCode), response);

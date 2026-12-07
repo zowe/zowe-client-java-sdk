@@ -1,7 +1,7 @@
 # z/OS USS Package
 
-Contains APIs to execute USS (Unix System Services) commands via SSH connections, with support for automatically
-managed and persistent SSH sessions.
+Contains APIs to execute USS (Unix System Services) commands via SSH connections, with support for automatically managed
+and persistent SSH sessions.
 
 APIs are located in the `method` package.
 
@@ -11,8 +11,8 @@ APIs are located in the `method` package.
 home directory (`.ssh/known_hosts`, e.g., `~/.ssh/known_hosts` on Unix or `%USERPROFILE%\.ssh\known_hosts` on Windows)
 and rejects unknown or changed host keys (`StrictHostKeyChecking=yes`). This means the host's key must already be
 present in that file before an SSH session can be established through `createSession`, `issueCommand`, or
-`issueCommandResponse`, for example by connecting once with a standard SSH client or by using `ssh-keyscan` to
-populate the entry. Host keys should be verified against a trusted source before being accepted or added to the
+`issueCommandResponse`, for example by connecting once with a standard SSH client or by using `ssh-keyscan` to populate
+the entry. Host keys should be verified against a trusted source before being accepted or added to the
 `known_hosts` file.
 
 SSH host key verification is performed when establishing an SSH session, not when opening individual SSH execution
@@ -26,7 +26,7 @@ attacker, and is logged as a warning each time an insecure SSH session is establ
 An example for setting the system property is as follows:
 
 ```java
-System.setProperty("zowe.sdk.allow.insecure.connection", "true");
+System.setProperty("zowe.sdk.allow.insecure.connection","true");
 ```
 
 Alternatively, the property can be specified when launching the JVM.
@@ -45,17 +45,17 @@ Example:
 ```java
 // The SSH "exec" channel does not load the user's shell profile.
 // Source the profile before executing the requested command.
-command = "[ -f /etc/profile ] && . /etc/profile 2>/dev/null; " +
-          "[ -f ~/.profile ] && . ~/.profile 2>/dev/null; " +
-          command;
+command ="[ -f /etc/profile ] && . /etc/profile 2>/dev/null; "+
+        "[ -f ~/.profile ] && . ~/.profile 2>/dev/null; "+
+command;
 ```
 
 This ensures that the profile files, if present, are sourced before the USS command is executed. Applications should
 only source profile files when those environment settings are required, as profile scripts may contain user-specific
 logic or commands that are not intended for non-interactive execution.
 
-This behavior also applies when reusing an SSH session. Each command invocation creates a new SSH execution channel,
-so environment settings loaded or modified during one invocation are not preserved for subsequent invocations.
+This behavior also applies when reusing an SSH session. Each command invocation creates a new SSH execution channel, so
+environment settings loaded or modified during one invocation are not preserved for subsequent invocations.
 
 ## Command Output
 
@@ -70,8 +70,8 @@ stream while preserving the practical ordering of standard output and standard e
 output, standard error, and the remote command exit code separately. Because standard output and standard error are
 transported as separate SSH streams, their relative interleaving is not preserved.
 
-Use the combined output methods when human-readable command output is required. Use the response-based methods when
-an application needs to inspect standard output, standard error, or the exit code independently.
+Use the combined output methods when human-readable command output is required. Use the response-based methods when an
+application needs to inspect standard output, standard error, or the exit code independently.
 
 ## Persistent SSH Session Support
 
@@ -105,8 +105,8 @@ Important considerations:
 
 ### Timeout Behavior
 
-For automatically managed SSH sessions, the timeout value is applied independently to SSH session connection,
-SSH channel connection, and remote command execution.
+For automatically managed SSH sessions, the timeout value is applied independently to SSH session connection, SSH
+channel connection, and remote command execution.
 
 For persistent SSH sessions, the timeout value supplied to `createSession(...)` applies to SSH session connection.
 
@@ -118,15 +118,15 @@ the specified timeout.
 
 ## API Summary
 
-| API | Description |
-| --- | --- |
-| `createSession(...)` | Establishes a reusable authenticated SSH session. |
-| `issueCommand(...)` | Executes USS commands using an automatically managed SSH session and returns combined standard output and standard error. |
-| `issueCommandResponse(...)` | Executes USS commands using an automatically managed SSH session and returns standard output, standard error, and exit code separately. |
-| `issueCommandBySession(...)` | Executes USS commands using an existing SSH session and returns combined standard output and standard error. |
-| `issueCommandResponseBySession(...)` | Executes USS commands using an existing SSH session and returns standard output, standard error, and exit code separately. |
-| `ManagedSession.isConnected()` | Reports the current SSH session connection state. |
-| `ManagedSession.close()` | Disconnects the underlying SSH session. |
+| API                                  | Description                                                                                                                             |
+|--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| `createSession(...)`                 | Establishes a reusable authenticated SSH session.                                                                                       |
+| `issueCommand(...)`                  | Executes USS commands using an automatically managed SSH session and returns combined standard output and standard error.               |
+| `issueCommandResponse(...)`          | Executes USS commands using an automatically managed SSH session and returns standard output, standard error, and exit code separately. |
+| `issueCommandBySession(...)`         | Executes USS commands using an existing SSH session and returns combined standard output and standard error.                            |
+| `issueCommandResponseBySession(...)` | Executes USS commands using an existing SSH session and returns standard output, standard error, and exit code separately.              |
+| `ManagedSession.isConnected()`       | Reports the current SSH session connection state.                                                                                       |
+| `ManagedSession.close()`             | Disconnects the underlying SSH session.                                                                                                 |
 
 ## API Example - Automatically Managed SSH Sessions
 
