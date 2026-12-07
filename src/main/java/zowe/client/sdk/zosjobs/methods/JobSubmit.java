@@ -158,7 +158,7 @@ public class JobSubmit {
 
         final String url = connection.getZosmfUrl() + JobsConstants.RESOURCE;
 
-        if (request == null || !(request instanceof PutTextZosmfRequest)) {
+        if (!(request instanceof PutTextZosmfRequest)) {
             request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_TEXT);
         }
         request.setHeaders(headers);
@@ -203,7 +203,7 @@ public class JobSubmit {
         final Map<String, String> submitMap = new HashMap<>();
         submitMap.put("file", fullyQualifiedDataset);
 
-        if (request == null || !(request instanceof PutJsonZosmfRequest)) {
+        if (!(request instanceof PutJsonZosmfRequest)) {
             request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.PUT_JSON);
         }
         if (submitInputData.getJclSymbols().isPresent()) {

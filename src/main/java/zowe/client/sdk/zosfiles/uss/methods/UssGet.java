@@ -139,12 +139,12 @@ public class UssGet {
 
         if (getInputData.isBinary()) {
             headers.put("X-IBM-Data-Type", "binary");
-            if (request == null || !(request instanceof GetStreamZosmfRequest)) {
+            if (!(request instanceof GetStreamZosmfRequest)) {
                 request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.GET_STREAM);
             }
         } else {
             headers.put("X-IBM-Data-Type", "text");
-            if (request == null || !(request instanceof GetTextZosmfRequest)) {
+            if (!(request instanceof GetTextZosmfRequest)) {
                 request = ZosmfRequestFactory.buildRequest(connection, ZosmfRequestType.GET_TEXT);
             }
         }
