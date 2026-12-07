@@ -1035,11 +1035,9 @@ public class DsnWriteExp extends TstZosConnection {
         DsnDownloadInputData downloadInputData = new DsnDownloadInputData.Builder()
                 .returnEtag(true)
                 .build();
-
-        try {
-            try (InputStream inputStream = dsnGet.get(targetName, downloadInputData)) {
-                System.out.println(new String(inputStream.readAllBytes(), StandardCharsets.UTF_8));
-            }
+       
+        try (InputStream inputStream = dsnGet.get(targetName, downloadInputData)) {
+            System.out.println(new String(inputStream.readAllBytes(), StandardCharsets.UTF_8));
 
             DsnWrite dsnWrite = new DsnWrite(connection);
             String etag = dsnGet.getEtag();
